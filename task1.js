@@ -1,75 +1,115 @@
-const player = {
-    n: "Герой",
-    h: 100,
-    sila: 20
-};
+// Батьківський клас Character
+class Character {
+    #h;
 
-const monster = {
-    n: "Гоблін",
-    h: 80,
-    sila: 15
-};
-
-const inve = ["Меч", "Щит", "Зілля здоров'я"];
-
-function attack() {
-    console.log(`${player.n} атакує монстра!`);
-    monster.h -= player.sila;
-    if (monster.h < 0) {
-        monster.h = 0;
+    constructor(n, h, attackPower) {
+        this.n = n;
+        this.#h = h;
+        this.attackPower = attackPower;
     }
-    console.log(`Здоров'я монстра: ${monster.h} HP`);
-}
 
-function monsterAttack() {
-    console.log(`${monster.n} атакує героя!`);
-    player.h -= monster.sila;
-    if (player.h < 0) {
-        player.h = 0;
+    get h() {
+        return this.#h;
     }
-    console.log(`Здоров'я героя: ${player.h} HP`);
+
+    // Метод атаки монстра
+    attack(target) {
+        console.log(`${this.n} атакує ${target.n}!`);
+        target.takeDamage(this.attackPower);
+    }
+
+    // Отримання урону
+    takeDamage(damage) {
+        this.#h -= damage;
+        if (this.#h < 0) {
+            this.#h = 0;
+        }
+        console.log(`Здоров'я ${this.n}: ${this.#h} HP`);
+    }
+
+    // показання статусу
+    showStatus() {
+        console.log(`Персонаж: ${this.n}`);
+        console.log(`Здоров'я: ${this.#h} HP`);
+    }
+
+    // перевірка, чи живий персонаж
+    isAlive() {
+        return this.#h > 0;
+    }
 }
 
-function showStatus() {
-    console.log(`Гравець: ${player.n}`);
-    console.log(`Здоров'я: ${player.h} HP`);
-    console.log();
-    console.log(`Монстр: ${monster.n}`);
-    console.log(`Здоров'я: ${monster.h} HP`);
+class Player extends Character {
+    constructor(n) {
+        super(n, 100, 20); // здоров'я 100, атака 20
+        this.inventory = ["Меч", "Щит", "Зілля здоров'я"];
+    }
+
+    showStatus() {
+        console.log(`Гравець: ${this.n}`);
+        console.log(`Здоров'я: ${this.h} HP`);
+        console.log(`Інвентар: ${this.inventory.join(", ")}`);
+    }
 }
 
-function startBattle() {
+class Monster extends Character {
+    constructor(n) {
+        super(n, 80, 15); // здоров'я 80, атака 15
+    }
+
+    showStatus() {
+        console.log(`Монстр: ${this.n}`);
+        console.log(`Здоров'я: ${this.h} HP`);
+    }
+}
+
+// Функція битви
+function startBattle(player, monster) {
     console.log("Гра «Битва з монстром»");
     console.log();
 
-    showStatus();
+    // Початковий статус
+    player.showStatus();
+    console.log();
+    monster.showStatus();
     console.log();
 
     let round = 1;
 
-    while (player.h > 0 && monster.h > 0) {
+    // Цикл битви триває, поки обидва живі
+    while (player.isAlive() && monster.isAlive()) {
         console.log(`=== Раунд ${round} ===`);
 
-        attack();
+        // Хід гравця
+        player.attack(monster);
         console.log();
-        if (monster.h <= 0) {
+
+        // Якщо монстр загинув то не даємо йому атакувати
+        if (!monster.isAlive()) {
             break;
         }
-        monsterAttack();
+
+        // Хід монстра
+        monster.attack(player);
         console.log();
 
         round++;
     }
 
+    // Визначення переможця
     console.log("=== БИТВА ЗАВЕРШЕНА ===");
 
-    if (monster.h <= 0) {
+    if (monster.isAlive() === false) {
         console.log("🏆 Перемога!");
         console.log(`${player.n} переміг монстра!`);
-    } else if (player.h <= 0) {
+    } else {
         console.log("💀 Поразка!");
         console.log(`${player.n} загинув від рук монстра.`);
     }
 }
 
-startBattle();
+// Створення екземплярів та запуск гри
+const hero = new Player("Герой");
+const goblin = new Monster("Гоблін");
+
+startBattle(hero, goblin);
